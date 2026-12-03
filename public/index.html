@@ -122,11 +122,13 @@ function render() {
   document.getElementById("count").textContent = postsTotal != null ? fmt(postsTotal) : posts.length;
   posts.forEach((p) => {
     const c = el("div", "cell"); c.dataset.id = p.id;
-    if (p.files[0]) c.appendChild(mediaEl(p.files[0]));
-    else c.appendChild(el("div", "ph", esc(p.title || "Nog geen visual")));
-    if (p.files.length > 1) c.appendChild(el("span", "badge", "&#10064;"));
-    else if (p.format === "Video" || p.format === "Reel") c.appendChild(el("span", "badge", "&#9654;"));
-    c.onclick = () => openPost(p);
+    const isReel = p.format === "Video" || p.format === "Reel";
+const cover = isReel ? (p.files.find((f) => !isVideo(f)) || p.files[0]) : p.files[0];
+if (cover) c.appendChild(mediaEl(cover));
+else c.appendChild(el("div", "ph", esc(p.title || "Nog geen visual")));
+if (isReel) c.appendChild(el("span", "badge", "&#9654;"));
+else if (p.files.length > 1) c.appendChild(el("span", "badge", "&#10064;"));
+c.onclick = () => openPost(p);
     grid.appendChild(c);
   });
 }
