@@ -114,7 +114,7 @@ module.exports = async function handler(req, res) {
     if (!showAll) posts = posts.filter((p) => p.files.length > 0);
     posts = posts.slice(0, 60);
     let profile = null;
-    try { profile = await loadProfile(schema.parent, H); } catch (e) { profile = null; }
+    try { profile = await loadProfile(req.query.pp ? { type: "page_id", page_id: String(req.query.pp).replace(/-/g, "") } : schema.parent, H); } catch (e) { profile = null; }
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Access-Control-Allow-Origin", "*");
     return res.status(200).json({ posts, profile });
