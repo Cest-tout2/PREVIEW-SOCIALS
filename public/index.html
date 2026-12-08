@@ -163,15 +163,19 @@ function enableDrag() {
       });
       if (!updates.length) return;
       if (updates.length > 40) { msg.hidden = false; msg.className = "msg err"; msg.textContent = "Te veel posts tegelijk verschoven. Verplaats een kleinere afstand."; await load(); return; }
+      const prev = posts; posts = newOrder.map((p, i) => ({ ...p, date: prev[i].date, dateObj: prev[i].dateObj })); // direct bijwerken, geen herlaad nodig
       grid.classList.add("saving"); msg.hidden = false; msg.className = "msg"; msg.textContent = "Opslaan in Notion...";
       try {
         const r = await fetch("/api/reorder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ db, key, updates }) });
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || "Fout");
         msg.textContent = "Opgeslagen in de contentkalender.";
-      } catch (e) { msg.className = "msg err"; msg.textContent = "Niet opgeslagen: " + e.message; }
-      grid.classList.remove("saving");
-      await load2();
+        grid.classList.remove("saving");
+      } catch (e) {
+        msg.className = "msg err"; msg.textContent = "Niet opgeslagen: " + e.message;
+        grid.classList.remove("saving");
+        posts = prev; render(); // terug naar de echte volgorde
+      }
     },
   });
 }
